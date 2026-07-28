@@ -3,7 +3,6 @@ import { MarketplaceProvider, useMarketplace } from './context/MarketplaceContex
 import { AnnouncementBar } from './components/layout/AnnouncementBar';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
-import { RoleSwitcherBar } from './components/common/RoleSwitcherBar';
 import { Toast } from './components/common/Toast';
 
 import { HomePage } from './pages/HomePage';
@@ -24,7 +23,7 @@ const AppContent: React.FC = () => {
   const [currentView, setCurrentView] = useState<string>('home');
   const [viewParam, setViewParam] = useState<string | undefined>(undefined);
 
-  const { activeRole } = useMarketplace();
+  const { activeRole, setActiveRole } = useMarketplace();
 
   // Scroll to top on view changes
   useEffect(() => {
@@ -35,6 +34,26 @@ const AppContent: React.FC = () => {
     setCurrentView(view);
     setViewParam(param);
   };
+
+  // Hidden demo shortcut (Ctrl+Shift+R) to cycle Customer -> Seller -> Admin views.
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'r')) return;
+      e.preventDefault();
+      if (activeRole === 'customer') {
+        setActiveRole('seller');
+        handleNavigate('seller-dashboard');
+      } else if (activeRole === 'seller') {
+        setActiveRole('admin');
+        handleNavigate('admin-dashboard');
+      } else {
+        setActiveRole('customer');
+        handleNavigate('home');
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeRole]);
 
   const renderPage = () => {
     // Role override for quick view switching
@@ -86,7 +105,6 @@ const AppContent: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col justify-between selection:bg-indigo-600 selection:text-white">
       <div>
-        <RoleSwitcherBar onNavigate={handleNavigate} />
         <AnnouncementBar />
         <Navbar currentView={currentView} onNavigate={handleNavigate} />
         <main>{renderPage()}</main>
