@@ -271,7 +271,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentView }) => {
 
             {activeRole === 'admin' && (
               <button
-                onClick={() => onNavigate('admin')}
+                onClick={() => onNavigate('admin-dashboard')}
                 className="flex items-center gap-2 px-3 py-1.5 bg-slate-900 text-slate-100 hover:bg-slate-800 rounded-lg text-xs font-medium transition-colors shadow-xs"
               >
                 <Sparkles size={14} className="text-indigo-400" />
